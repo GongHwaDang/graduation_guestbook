@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<!-- ★★★ 여기에 Firebase 설정을 붙여넣으세요 (firebaseConfig의 6줄) ★★★
+     비워 두면 '체험 모드'로 열려요. 세 화면(쓰기·관리·전시)에 같은 값을 넣어야 해요. -->
+<script>
+window.GB_CONFIG = {
+  firebase: {
+    apiKey: 'AIzaSyDg0es1Nqa0ydlqJG04lNDddYp3GFX2bYo',
+    authDomain: 'graduation-guestbook-43de4.firebaseapp.com',
+    projectId: 'graduation-guestbook-43de4',
+    storageBucket: 'graduation-guestbook-43de4.firebasestorage.app',
+    messagingSenderId: '231654264096',
+    appId: '1:231654264096:web:7848a59008a6547fcb1b45'
+  },
+  // 체험 모드에서만 쓰는 선생님 비밀번호예요. (Firebase를 연결하면 쓰지 않아요)
+  DEMO_PIN: '0212'
+};
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>졸업하는 6학년에게 마음을 남겨요 - 쓰기 화면 (시안)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#2C3B57; --ink2:#5F6E88; --line:#D8E3EF; --line2:#E9F0F7; --cord:#D9B25F; --err:#B3304F;
+  --serif:"Gowun Batang","Nanum Myeongjo","Batang",serif;
+  --sans:"Gowun Dodum","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--sans);line-height:1.6;font-size:18px;
+  background:linear-gradient(180deg,#E4EFFA 0%,#F4F4FB 45%,#FCEEF2 100%) fixed}
+body.kb{padding-bottom:55vh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid #7FA8E0;outline-offset:3px;border-radius:8px}
+
+.wrap{max-width:680px;margin:0 auto;padding:clamp(18px,4vw,40px) clamp(14px,4vw,28px) 48px}
+.demo{margin:0 0 12px;padding:8px 14px;border-radius:12px;background:#FFF6DD;color:#8F6B12;font-size:14px}
+.garland{display:flex;justify-content:center;gap:10px;margin-bottom:14px}
+.garland svg{width:34px;height:34px}
+.garland svg:nth-child(even){transform:translateY(8px)}
+header{text-align:center;margin-bottom:22px}
+.school{margin:0;color:var(--ink2);font-size:16px}
+h1{margin:6px 0 0;font:700 clamp(30px,6vw,40px)/1.28 var(--serif);letter-spacing:-.01em}
+.lead{margin:12px auto 0;color:var(--ink2);max-width:28em;font-size:17px}
+
+.sheet{background:#fff;border-radius:28px;padding:clamp(20px,4vw,36px);box-shadow:0 16px 44px rgba(100,140,190,.14)}
+fieldset{border:0;padding:0;margin:0 0 30px}
+legend{padding:0;margin-bottom:12px;font-weight:700;font-size:19px}
+.grades{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media (min-width:560px){.grades{grid-template-columns:repeat(6,1fr)}}
+.gbtn{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:84px;padding:10px 2px 8px;border:2px solid var(--line);background:#fff;border-radius:18px;font-size:16px;transition:background .2s,border-color .2s}
+.gbtn svg{width:38px;height:38px}
+.gbtn[aria-pressed="true"]{border-color:var(--gc);background:var(--gb);font-weight:700}
+.line-input{width:100%;border:0;border-bottom:2px solid var(--ink);background:transparent;padding:8px 2px 10px;font:700 30px/1.3 var(--serif);border-radius:0;min-height:54px}
+.line-input::placeholder{color:#B5C2D3;font-weight:400}
+.line-input:focus{outline:0;border-bottom-color:#C0516F;box-shadow:0 2px 0 #C0516F}
+select.pick{width:100%;margin-top:12px;min-height:54px;border:2px solid var(--line);border-radius:16px;padding:0 14px;background:#fff;font-size:19px}
+.shows{margin:10px 0 0;font-size:16px;color:var(--ink2)}
+.shows b{color:var(--ink);font-family:var(--serif);font-size:19px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:#fff;border-radius:999px;padding:0 20px;min-height:50px;font-size:17px}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.modes{display:flex;gap:4px;margin-bottom:12px;background:#F1F6FB;padding:4px;border-radius:999px;width:max-content;max-width:100%}
+.mode{border:0;background:transparent;border-radius:999px;padding:0 20px;min-height:46px;font-size:17px;color:var(--ink2)}
+.mode[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(80,120,170,.15)}
+.paper,#draw{display:block;width:100%;height:220px;border:2px solid var(--line);border-radius:16px;background-color:#fff;
+  background-image:linear-gradient(transparent 43px,var(--line2) 0);background-size:100% 44px}
+.paper{padding:0 16px;font:400 22px/44px var(--serif);resize:none;background-attachment:local}
+.paper:focus{outline:0;border-color:#C0516F}
+#draw{touch-action:none}
+.drawwrap{position:relative}
+.clear{position:absolute;right:10px;bottom:10px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:0 16px;min-height:42px;font-size:16px}
+.meta{display:flex;justify-content:space-between;gap:12px;margin-top:8px;font-size:15px;color:var(--ink2)}
+details.prev{margin:-6px 0 26px;border:2px dashed var(--line);border-radius:16px;padding:0 16px}
+details.prev summary{min-height:50px;display:flex;align-items:center;cursor:pointer;color:var(--ink2);font-size:16px}
+details.prev[open] summary{color:var(--ink)}
+.card{position:relative;background:#fff;border:1px solid #E1EAF4;border-radius:22px;padding:1.1em 1.3em 1em;margin:4px 0 16px 8px;font-size:20px;box-shadow:0 10px 28px rgba(110,145,190,.14)}
+.card::before{content:"";position:absolute;left:-10px;top:1.7em;width:17px;height:17px;border-radius:50%;background:#fff;border:3.5px solid var(--cord)}
+.card .head{display:flex;align-items:center;gap:.5em;font-size:.74em;color:var(--ink2);margin-bottom:.8em}
+.card .head svg{width:1.9em;height:1.9em}
+.card p{margin:0;min-height:3.5em;font-family:var(--serif);line-height:1.75em;word-break:keep-all;overflow-wrap:anywhere;
+  background-image:linear-gradient(transparent calc(1.75em - 1px),var(--line2) 0);background-size:100% 1.75em}
+.card p img{display:block;max-width:100%;max-height:6em;margin:0 auto}
+.card .sign{margin-top:.7em;text-align:right;font-family:var(--serif);font-weight:700;font-size:1.1em}
+.rule{margin:0 0 16px;padding:12px 16px;border-radius:14px;background:#F6F9FD;color:var(--ink2);font-size:16px}
+.err{color:var(--err);font-size:17px;margin:0 0 12px;min-height:1.4em}
+.submit{width:100%;border:0;background:var(--ink);color:#fff;border-radius:999px;min-height:64px;font:700 22px var(--serif);letter-spacing:.04em}
+.submit:active{transform:translateY(1px)}
+
+.done{text-align:center;padding:clamp(10px,3vw,30px) 0}
+.done svg{width:96px;height:96px}
+.done h2{margin:14px 0 6px;font:700 32px/1.3 var(--serif)}
+.done p{margin:0 auto 24px;color:var(--ink2);max-width:22em}
+.done .submit{max-width:360px}
+.done small{display:block;margin-top:14px;color:var(--ink2);font-size:15px}
+
+
+@media (prefers-reduced-motion:reduce){.gbtn{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="demo" id="demo" hidden></p>
+    <div class="garland" id="garland" aria-hidden="true"></div>
+    <p class="school">김천다수초등학교 후배와 선생님</p>
+    <h1>졸업하는 6학년에게<br>마음을 남겨요</h1>
+    <p class="lead">쓴 글은 졸업식 날 TV에 나와요. 그날까지는 졸업생들에게 보이지 않아요.</p>
+  </header>
+
+  <form class="sheet" id="form" novalidate>
+    <div id="formBody">
+      <fieldset>
+        <legend>나는 누구인가요?</legend>
+        <div class="grades" id="grades"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend id="nameLabel">내 이름</legend>
+        <input class="line-input" id="nameIn" type="text" maxlength="10" autocomplete="off" placeholder="이서준" aria-labelledby="nameLabel">
+        <p class="shows">졸업식 TV에는 <b id="showsAs">5학년 이서준</b>으로 나와요.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>누구에게 보내나요?</legend>
+        <div class="chips">
+          <button type="button" class="chip" id="toAll" aria-pressed="true">6학년 선배 모두에게</button>
+          <button type="button" class="chip" id="toOne" aria-pressed="false">한 선배에게</button>
+        </div>
+        <select class="pick" id="toName" aria-label="받는 졸업생 이름" hidden>
+          <option value="">이름을 골라 주세요</option>
+        </select>
+      </fieldset>
+
+      <fieldset>
+        <legend>마음 쓰기</legend>
+        <div class="modes">
+          <button type="button" class="mode" id="modeText" aria-pressed="true">글로 쓰기</button>
+          <button type="button" class="mode" id="modeDraw" aria-pressed="false">손글씨로 쓰기</button>
+        </div>
+        <textarea class="paper" id="msgIn" maxlength="120" placeholder="고마웠던 일, 기억에 남는 일, 응원하는 말을 적어 보세요."></textarea>
+        <div class="drawwrap" id="drawWrap" hidden>
+          <canvas id="draw" width="1000" height="440"></canvas>
+          <button type="button" class="clear" id="clearDraw">지우기</button>
+        </div>
+        <div class="meta"><span id="hint">120자까지 쓸 수 있어요.</span><span id="len">0 / 120</span></div>
+      </fieldset>
+
+      <details class="prev" id="prev">
+        <summary>내 글이 TV에 어떻게 나오는지 보기</summary>
+        <article class="card">
+          <div class="head"><span id="mIc"></span><span id="mTo"></span></div>
+          <p id="mMsg"></p>
+          <div class="sign" id="mSig"></div>
+        </article>
+      </details>
+
+      <p class="rule">듣는 사람이 속상해할 말은 쓰지 않아요. 전시 전에 담당 선생님이 먼저 읽어 봐요.</p>
+      <p class="err" id="err" role="alert"></p>
+      <button class="submit" type="submit">마음 보내기</button>
+    </div>
+
+    <div class="done" id="done" hidden>
+      <div id="doneIc"></div>
+      <h2>마음을 보냈어요</h2>
+      <p>졸업식 날 TV 화면에서 만나요. 졸업생들에게는 그때까지 비밀이에요.</p>
+      <button type="button" class="submit" id="again">한 장 더 쓰기</button>
+      <small id="doneNote"></small>
+      <small>잠시 뒤 처음 화면으로 돌아가요.</small>
+    </div>
+  </form>
+</div>
+
+<script>
+/* ===== 공용 저장소 연결 (Firebase 또는 체험 모드) — 고치지 않아도 돼요 ===== */
+/* 졸업 방명록 공용 저장소 연결 (Firebase 또는 체험 모드)
+   - 컬렉션: graduation_messages (글), graduation_settings/roster (졸업생 명단)
+   - 세 화면(쓰기, 전시, 관리)이 같이 써요. */
+(function () {
+  'use strict';
+  var C = window.GB_CONFIG || {};
+  var SDK = 'https://www.gstatic.com/firebasejs/10.14.1/';
+  var MSG = 'graduation_messages', SET = 'graduation_settings';
+
+  /* ---------- Firebase ---------- */
+  async function firebaseBackend(cfg) {
+    var mods = await Promise.all([
+      import(SDK + 'firebase-app.js'),
+      import(SDK + 'firebase-firestore.js'),
+      import(SDK + 'firebase-auth.js')
+    ]);
+    var A = mods[0], F = mods[1], AU = mods[2];
+    var app = A.initializeApp(cfg, 'graduation');
+    var db = F.getFirestore(app), auth = AU.getAuth(app);
+    var col = F.collection(db, MSG), rosterRef = F.doc(db, SET, 'roster');
+    var names = function (s) { return s.exists() ? (s.data().names || []) : []; };
+    var conv = function (d) {
+      var x = d.data({ serverTimestamps: 'estimate' });
+      x.id = d.id;
+      x.createdAt = x.createdAt && x.createdAt.toMillis ? x.createdAt.toMillis() : Date.now();
+      return x;
+    };
+    return {
+      mode: 'firebase',
+      getRoster: async function () { return names(await F.getDoc(rosterRef)); },
+      subscribeRoster: function (cb) { return F.onSnapshot(rosterRef, function (s) { cb(names(s)); }, function (e) { console.error(e); }); },
+      saveRoster: function (list) { return F.setDoc(rosterRef, { names: list }); },
+      addMessage: function (data) {
+        return F.addDoc(col, Object.assign({}, data, { hidden: false, createdAt: F.serverTimestamp() }));
+      },
+      subscribeMessages: function (cb, status) {
+        return F.onSnapshot(F.query(col, F.orderBy('createdAt')), function (snap) {
+          cb(snap.docs.map(conv)); status('ok');
+        }, function (e) { console.error(e); status('error'); });
+      },
+      setHidden: function (id, h) { return F.updateDoc(F.doc(db, MSG, id), { hidden: h }); },
+      removeMessage: function (id) { return F.deleteDoc(F.doc(db, MSG, id)); },
+      login: function (e, p) { return AU.signInWithEmailAndPassword(auth, e, p); },
+      logout: function () { return AU.signOut(auth); },
+      onAuth: function (cb) { AU.onAuthStateChanged(auth, function (u) { cb(!!u); }); }
+    };
+  }
+
+  /* ---------- 체험 모드 (이 기기 브라우저에만 저장) ---------- */
+  function demoBackend(note) {
+    var K = { m: 'gb-demo-msgs', r: 'gb-demo-roster', a: 'gb-demo-auth' };
+    var subsM = [], subsR = [], authCbs = [];
+    function get(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+    function seed() {
+      if (localStorage.getItem(K.m) !== null) return;
+      var R = ['김하늘','이서연','박민준','최지우','정도윤','강서준','조하은','윤예준','장지아','임시우','한유나','오주원','서수아','신이안','권채원','황지호','안다은','송건우','류소율','홍현우'];
+      var SUR = ['김','이','박','최','정','강','조','윤','장','임'], GIV = ['하늘','서연','민준','지우','도윤','서준','하은','예준','지아','시우'];
+      var P = ['선배님 덕분에 학교가 즐거웠어요. 졸업 축하해요!','운동장에서 같이 놀아 줘서 고마웠어요.','모르는 걸 물어보면 친절하게 알려 주셔서 고마웠어요.','중학교에서도 꼭 행복하세요!','복도에서 인사해 주셔서 기분이 좋았어요.','동생들을 챙겨 줘서 든든했어요. 감사합니다.'];
+      var TP = ['여러분과 함께한 시간이 선생님에게도 큰 선물이었어요. 졸업을 축하해요.','교실 문을 열면 늘 웃고 있던 얼굴들, 오래 기억할게요.'];
+      var s = 7; function rnd() { s = (s * 16807) % 2147483647; return s / 2147483647; }
+      function pick(a) { return a[Math.floor(rnd() * a.length)]; }
+      var list = [];
+      for (var i = 0; i < 40; i++) {
+        var t = rnd() < .12, one = rnd() > .55;
+        list.push({ id: 'd' + i, grade: t ? 6 : 1 + Math.floor(rnd() * 5), name: t ? pick(['박지수','이현정','김도현']) : pick(SUR) + pick(GIV),
+          to: one ? 'one' : 'all', toName: one ? pick(R.slice(0, 17)) : '', type: 'text', text: t ? pick(TP) : pick(P), hidden: false, createdAt: Date.now() - (40 - i) * 60000 });
+      }
+      localStorage.setItem(K.m, JSON.stringify(list));
+      localStorage.setItem(K.r, JSON.stringify(R));
+    }
+    seed();
+    function emitM() { var l = get(K.m, []); subsM.forEach(function (cb) { cb(l); }); }
+    function emitR() { var l = get(K.r, []); subsR.forEach(function (cb) { cb(l); }); }
+    addEventListener('storage', function (e) { if (e.key === K.m) emitM(); if (e.key === K.r) emitR(); });
+    function setM(l) { localStorage.setItem(K.m, JSON.stringify(l)); emitM(); }
+    var authed = function () { return sessionStorage.getItem(K.a) === '1'; };
+    return {
+      mode: 'demo', note: note || '체험 모드예요. 글이 이 기기 브라우저에만 저장돼요.',
+      getRoster: async function () { return get(K.r, []); },
+      subscribeRoster: function (cb) { subsR.push(cb); cb(get(K.r, [])); },
+      saveRoster: async function (list) { localStorage.setItem(K.r, JSON.stringify(list)); emitR(); },
+      addMessage: async function (data) {
+        var l = get(K.m, []); l.push(Object.assign({}, data, { id: 'd' + Date.now() + Math.random().toString(36).slice(2, 6), hidden: false, createdAt: Date.now() })); setM(l);
+      },
+      subscribeMessages: function (cb, status) { subsM.push(cb); cb(get(K.m, [])); status('demo'); },
+      setHidden: async function (id, h) { setM(get(K.m, []).map(function (m) { if (m.id === id) m.hidden = h; return m; })); },
+      removeMessage: async function (id) { setM(get(K.m, []).filter(function (m) { return m.id !== id; })); },
+      login: async function (e, p) {
+        if (p !== C.DEMO_PIN) throw new Error('bad');
+        sessionStorage.setItem(K.a, '1'); authCbs.forEach(function (cb) { cb(true); });
+      },
+      logout: async function () { sessionStorage.removeItem(K.a); authCbs.forEach(function (cb) { cb(false); }); },
+      onAuth: function (cb) { authCbs.push(cb); cb(authed()); }
+    };
+  }
+
+  /* ---------- 시작 ---------- */
+  async function init() {
+    var c = C.firebase || {};
+    if (c.apiKey && c.projectId) {
+      try { return await firebaseBackend(c); }
+      catch (e) { console.error(e); return demoBackend('Firebase에 연결하지 못해 체험 모드로 열렸어요. 글이 이 기기 브라우저에만 저장돼요.'); }
+    }
+    return demoBackend();
+  }
+
+  /* ---------- 선생님 로그인 창 (전시와 관리 화면에서 써요) ---------- */
+  function gate(be, title) {
+    return new Promise(function (resolve) {
+      var st = document.createElement('style');
+      st.textContent = '.gbg{position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:linear-gradient(180deg,#E4EFFA,#FCEEF2);font-family:"Gowun Dodum","Malgun Gothic",sans-serif;color:#2C3B57}.gbg[hidden]{display:none}.gbg form{background:#fff;border-radius:24px;padding:28px;width:min(92vw,380px);box-shadow:0 16px 44px rgba(100,140,190,.2)}.gbg h2{margin:0 0 4px;font:700 24px "Gowun Batang",serif}.gbg p{margin:0 0 16px;color:#5F6E88;font-size:15px}.gbg input{width:100%;min-height:50px;border:2px solid #D8E3EF;border-radius:14px;padding:0 14px;font:inherit;font-size:17px;margin-bottom:10px}.gbg button{width:100%;min-height:52px;border:0;border-radius:999px;background:#2C3B57;color:#fff;font:inherit;font-size:18px}.gbg .e{color:#B3304F;min-height:1.4em;font-size:15px;margin:0 0 8px}';
+      document.head.appendChild(st);
+      var ov = document.createElement('div');
+      ov.className = 'gbg'; ov.hidden = true;
+      var demo = be.mode === 'demo';
+      ov.innerHTML = '<form><h2>' + title + '</h2><p>' + (demo ? (be.note + ' 비밀번호를 입력해 주세요.') : '선생님 계정으로 로그인해 주세요.') + '</p>' +
+        (demo ? '' : '<input type="email" id="gbE" placeholder="이메일" autocomplete="username" aria-label="이메일">') +
+        '<input type="password" id="gbP" placeholder="비밀번호" autocomplete="current-password" aria-label="비밀번호"><div class="e" id="gbX" role="alert"></div><button type="submit">로그인</button></form>';
+      document.body.appendChild(ov);
+      var done = false;
+      be.onAuth(function (ok) {
+        ov.hidden = ok;
+        if (ok && !done) { done = true; resolve(); }
+      });
+      ov.querySelector('form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var em = ov.querySelector('#gbE'), pw = ov.querySelector('#gbP');
+        ov.querySelector('#gbX').textContent = '';
+        be.login(em ? em.value.trim() : '', pw.value).catch(function () {
+          ov.querySelector('#gbX').textContent = demo ? '비밀번호가 맞지 않아요.' : '로그인하지 못했어요. 이메일과 비밀번호를 확인해 주세요.';
+        });
+      });
+    });
+  }
+  function logout(be) { return be.logout().then(function () { location.reload(); }); }
+
+  window.GB = { init: init, gate: gate, logout: logout };
+})();
+
+</script>
+<script>
+(async function(){
+'use strict';
+const $=s=>document.querySelector(s);
+const be=await GB.init();
+const GR={1:'#F2A0B5',2:'#F6B98A',3:'#EBCB62',4:'#86CDB0',5:'#8DBCEF',6:'#E8BE5E'};
+const GBG={1:'#FEF1F4',2:'#FEF4EC',3:'#FCF7E1',4:'#EBF8F2',5:'#EAF3FD',6:'#FDF6E2'};
+let FLOWER='';
+for(let i=0;i<5;i++){const a=-Math.PI/2+i*2*Math.PI/5,cx=Math.cos(a)*.52,cy=Math.sin(a)*.52,r=.46;
+  FLOWER+='M'+(cx+r)+' '+cy+'a'+r+' '+r+' 0 1 0 '+(-2*r)+' 0a'+r+' '+r+' 0 1 0 '+(2*r)+' 0Z';}
+let STAR='';
+(function(){const pts=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?0.46:1;pts.push([Math.cos(a)*r*.95,Math.sin(a)*r*.95+.05]);}
+const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];let d='M'+mid(pts[0],pts[1]).join(' ');
+for(let i=1;i<=10;i++){const p=pts[i%10],n=pts[(i+1)%10],m=mid(p,n);d+=' Q'+p[0]+' '+p[1]+' '+m[0]+' '+m[1];}STAR=d+'Z';})();
+function icon(g){
+  return '<svg viewBox="-1.05 -1.05 2.1 2.1" aria-hidden="true"><path d="'+(g===6?STAR:FLOWER)+'" fill="'+GR[g]+'"/><ellipse cx="-.3" cy="-.32" rx=".26" ry=".18" fill="#fff" fill-opacity=".5" transform="rotate(-30 -.3 -.32)"/>'+(g===6?'':'<circle r=".2" fill="#FFFDF2"/>')+'</svg>';
+}
+let ROSTER=[];
+let grade=0,toOne=false,mode='text',drawn=false,doneT=null;
+
+$('#garland').innerHTML=[1,2,3,4,5,6].map(icon).join('');
+
+function buildGrades(){
+  $('#grades').innerHTML=[1,2,3,4,5,6].map(g=>'<button type="button" class="gbtn" data-g="'+g+'" aria-pressed="'+(g===grade)+'" style="--gc:'+GR[g]+';--gb:'+GBG[g]+'">'+icon(g)+'<span>'+(g===6?'선생님':g+'학년')+'</span></button>').join('');
+}
+const T=()=>grade===6;
+function sig(){const n=$('#nameIn').value.trim()||(T()?'박지수':'이서준');return T()?n+' 선생님':(grade||5)+'학년 '+n;}
+function labels(){
+  $('#nameLabel').textContent=T()?'선생님 성함':'내 이름';
+  $('#nameIn').placeholder=T()?'박지수':'이서준';
+  $('#toAll').textContent=T()?'6학년 모두에게':'6학년 선배 모두에게';
+  $('#toOne').textContent=T()?'한 학생에게':'한 선배에게';
+  $('#toName').options[0].textContent=T()?'학생 이름을 골라 주세요':'선배 이름을 골라 주세요';
+}
+function refresh(){
+  labels();
+  $('#showsAs').textContent=sig();
+  $('#mIc').innerHTML=icon(grade||5);
+  $('#mSig').textContent=sig();
+  $('#mTo').textContent=toOne?(($('#toName').value||'OOO')+(T()?' 학생에게':' 선배에게')):(T()?'6학년 모두에게':'6학년 선배 모두에게');
+  const p=$('#mMsg');p.innerHTML='';
+  if(mode==='draw'&&drawn){const im=new Image();im.src=dc.toDataURL('image/png');im.alt='손글씨 미리보기';p.appendChild(im);}
+  else p.textContent=$('#msgIn').value.trim()||'여기에 쓴 글이 이렇게 보여요.';
+  $('#len').textContent=$('#msgIn').value.length+' / 120';
+}
+$('#grades').addEventListener('click',e=>{const b=e.target.closest('.gbtn');if(!b)return;grade=+b.dataset.g;buildGrades();refresh();});
+$('#toAll').addEventListener('click',()=>setTo(false));
+$('#toOne').addEventListener('click',()=>setTo(true));
+function setTo(one){
+  toOne=one;
+  $('#toAll').setAttribute('aria-pressed',!one);$('#toOne').setAttribute('aria-pressed',one);
+  $('#toName').hidden=!one;refresh();
+}
+['#nameIn','#toName','#msgIn'].forEach(s=>$(s).addEventListener('input',refresh));
+$('#toName').addEventListener('change',refresh);
+
+/* 손글씨 */
+const dc=$('#draw'),dg=dc.getContext('2d');
+dg.lineWidth=6;dg.lineCap='round';dg.lineJoin='round';dg.strokeStyle='#2C3B57';
+let pen=false;
+function pt(e){const r=dc.getBoundingClientRect();return [(e.clientX-r.left)*dc.width/r.width,(e.clientY-r.top)*dc.height/r.height];}
+dc.addEventListener('pointerdown',e=>{pen=true;dc.setPointerCapture(e.pointerId);const p=pt(e);dg.beginPath();dg.moveTo(p[0],p[1]);dg.lineTo(p[0]+.1,p[1]+.1);dg.stroke();drawn=true;});
+dc.addEventListener('pointermove',e=>{if(!pen)return;const p=pt(e);dg.lineTo(p[0],p[1]);dg.stroke();});
+['pointerup','pointercancel'].forEach(ev=>dc.addEventListener(ev,()=>{pen=false;refresh();}));
+$('#clearDraw').addEventListener('click',()=>{dg.clearRect(0,0,dc.width,dc.height);drawn=false;refresh();});
+function setMode(m){
+  mode=m;
+  $('#modeText').setAttribute('aria-pressed',m==='text');$('#modeDraw').setAttribute('aria-pressed',m==='draw');
+  $('#msgIn').hidden=m!=='text';$('#drawWrap').hidden=m!=='draw';
+  $('#hint').textContent=m==='text'?'120자까지 쓸 수 있어요.':'손가락이나 펜으로 천천히 써 보세요.';
+  $('#len').style.visibility=m==='text'?'visible':'hidden';
+  refresh();
+}
+$('#modeText').addEventListener('click',()=>setMode('text'));
+$('#modeDraw').addEventListener('click',()=>setMode('draw'));
+
+/* 태블릿 키보드가 올라와도 쓰는 칸이 가려지지 않게 */
+document.addEventListener('focusin',e=>{
+  if(!e.target.matches('input,textarea,select'))return;
+  document.body.classList.add('kb');
+  setTimeout(()=>e.target.scrollIntoView({block:'center',behavior:'smooth'}),250);
+});
+document.addEventListener('focusout',()=>{setTimeout(()=>{if(!document.activeElement||!document.activeElement.matches('input,textarea,select'))document.body.classList.remove('kb');},200);});
+
+/* 보내기 */
+function reset(){
+  clearTimeout(doneT);
+  grade=0;toOne=false;drawn=false;
+  $('#nameIn').value='';$('#toName').value='';$('#msgIn').value='';dg.clearRect(0,0,dc.width,dc.height);
+  $('#err').textContent='';$('#doneNote').textContent='';
+  buildGrades();setTo(false);setMode('text');
+  $('#done').hidden=true;$('#formBody').hidden=false;
+  scrollTo({top:0});
+}
+$('#again').addEventListener('click',reset);
+function exportImg(){
+  let w=600;
+  for(let k=0;k<3;k++){
+    const c=document.createElement('canvas');c.width=w;c.height=Math.round(w*dc.height/dc.width);
+    c.getContext('2d').drawImage(dc,0,0,c.width,c.height);
+    const u=c.toDataURL('image/png');
+    if(u.length<180000||k===2)return u;
+    w=Math.round(w*.7);
+  }
+}
+let sending=false;
+function showDone(note){
+  $('#doneIc').innerHTML=icon(grade);
+  $('#doneNote').textContent=note||'';
+  $('#formBody').hidden=true;$('#done').hidden=false;
+  scrollTo({top:0});
+  doneT=setTimeout(reset,20000);
+}
+$('#form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(sending)return;
+  const err=$('#err'),name=$('#nameIn').value.trim(),text=$('#msgIn').value.trim();
+  if(!grade){err.textContent='학년이나 선생님 중에서 골라 주세요.';return;}
+  if(!name){err.textContent='이름을 적어 주세요. 졸업식 TV에 이름이 그대로 나와요.';$('#nameIn').focus();return;}
+  if(toOne&&!$('#toName').value){err.textContent='누구에게 보내는지 골라 주세요.';$('#toName').focus();return;}
+  if(mode==='text'&&!text){err.textContent='남기고 싶은 말을 한 줄이라도 적어 주세요.';$('#msgIn').focus();return;}
+  if(mode==='draw'&&!drawn){err.textContent='손글씨로 한 줄 이상 써 주세요.';return;}
+  err.textContent='';
+  const data={grade:grade,name:name,to:toOne?'one':'all',toName:toOne?$('#toName').value:'',type:mode==='draw'?'hand':'text'};
+  if(mode==='draw')data.img=exportImg();else data.text=text;
+  const btn=$('#form .submit');
+  sending=true;btn.disabled=true;btn.textContent='보내는 중…';
+  try{
+    await Promise.race([be.addMessage(data),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),10000))]);
+    showDone('');
+  }catch(ex){
+    if(ex.message==='timeout')showDone('인터넷이 느려요. 연결되면 자동으로 보내져요.');
+    else{console.error(ex);err.textContent='보내지 못했어요. 선생님께 알려 주세요.';}
+  }finally{
+    sending=false;btn.disabled=false;btn.textContent='마음 보내기';
+  }
+});
+
+/* 시작: 저장소에 연결하고 졸업생 명단을 불러와요 */
+if(be.mode==='demo'){const d=$('#demo');d.textContent=be.note;d.hidden=false;}
+try{ROSTER=await be.getRoster();}catch(ex){console.error(ex);ROSTER=[];}
+$('#toName').insertAdjacentHTML('beforeend',ROSTER.map(n=>'<option value="'+n+'">'+n+'</option>').join(''));
+if(!ROSTER.length)$('#toOne').hidden=true;
+buildGrades();setMode('text');
+})();
+</script>
+</body>
+</html>
